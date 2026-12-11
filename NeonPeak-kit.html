@@ -1,0 +1,1267 @@
+-- ===== NeonPeakConfig.lua =====
+-- Place as: ModuleScript in ReplicatedStorage
+-- Name the instance: NeonPeakConfig
+
+-- NeonPeakConfig
+-- Kind: ModuleScript
+-- Location: ReplicatedStorage
+-- Name the instance exactly: NeonPeakConfig
+--
+-- Coordinates, per stage (the next stage starts `width` studs to the right):
+--   Platforms, kills, crumbles, movers, springs, checkpoints, finish:
+--     x = left edge, y = top surface, w / h / d = size. +Y is up.
+--   Coins: x and y are the center of the ball.
+--   Signs: x is the center, y is the floor top.
+-- Leave about 6 studs after the last platform so the jump into the next stage is fair.
+-- Default jump clears roughly 6 studs up and 6 to 8 studs across.
+
+local Config = {
+	Title = "Neon Peak",
+	BaseWalkSpeed = 16,
+	BaseJumpHeight = 7.2,
+	CoinValue = 1,
+	WinBonus = 25,
+	DataStoreName = "NeonPeak_v1",
+	StageGap = 0,
+	ShopOrder = { "Speed", "Jump", "DoubleJump" },
+	Shop = {
+		Speed = {
+			label = "Speed",
+			blurb = "Run faster",
+			max = 5,
+			costs = { 20, 35, 55, 80, 120 },
+			perLevel = 2,
+		},
+		Jump = {
+			label = "Jump",
+			blurb = "Jump higher",
+			max = 5,
+			costs = { 20, 35, 55, 80, 120 },
+			perLevel = 1.15,
+		},
+		DoubleJump = {
+			label = "Cloud Step",
+			blurb = "Jump again in the air",
+			max = 1,
+			costs = { 90 },
+		},
+	},
+	Colors = {
+		Shell = Color3.fromRGB(16, 26, 40),
+		Neon = Color3.fromRGB(42, 212, 200),
+		Gold = Color3.fromRGB(240, 193, 74),
+		Kill = Color3.fromRGB(255, 59, 107),
+		Checkpoint = Color3.fromRGB(42, 212, 200),
+		Spring = Color3.fromRGB(240, 193, 74),
+		Sign = Color3.fromRGB(18, 26, 40),
+	},
+	Stages = {
+		{
+			name = "Lobby",
+			width = 42,
+			parts = {
+				{ kind = "platform", x = 0, y = 8, w = 36, h = 2, d = 22 },
+				{ kind = "checkpoint", x = 4, y = 8, w = 8, d = 8 },
+				{ kind = "coin", x = 16, y = 12 },
+				{ kind = "coin", x = 20, y = 13 },
+				{ kind = "coin", x = 24, y = 12 },
+				{ kind = "coin", x = 31, y = 12 },
+				{ kind = "sign", x = 22, y = 8, text = "NEON PEAK\nRed kills. Gold is coins.\nShop buys Speed, Jump, Cloud Step." },
+			},
+		},
+		{
+			name = "First Steps",
+			width = 70,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 14, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "coin", x = 6, y = 12 },
+				{ kind = "platform", x = 20, y = 12, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 25, y = 16 },
+				{ kind = "platform", x = 36, y = 16, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 41, y = 20 },
+				{ kind = "platform", x = 52, y = 12, w = 12, h = 1, d = 12 },
+				{ kind = "coin", x = 58, y = 16 },
+			},
+		},
+		{
+			name = "Gap Run",
+			width = 90,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 12, h = 2, d = 14 },
+				{ kind = "coin", x = 6, y = 13 },
+				{ kind = "platform", x = 18, y = 8, w = 8, h = 1, d = 12 },
+				{ kind = "platform", x = 32, y = 8, w = 8, h = 1, d = 12 },
+				{ kind = "coin", x = 36, y = 12 },
+				{ kind = "platform", x = 46, y = 12, w = 8, h = 1, d = 10 },
+				{ kind = "platform", x = 60, y = 8, w = 8, h = 1, d = 12 },
+				{ kind = "coin", x = 64, y = 12 },
+				{ kind = "platform", x = 74, y = 13, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 79, y = 17 },
+			},
+		},
+		{
+			name = "Drift",
+			width = 78,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "coin", x = 6, y = 13 },
+				{ kind = "mover", x = 20, y = 11, w = 8, h = 1, d = 8, dist = 2, speed = 1.4 },
+				{ kind = "coin", x = 24, y = 15 },
+				{ kind = "platform", x = 32, y = 15, w = 8, h = 1, d = 10 },
+				{ kind = "mover", x = 46, y = 12, w = 8, h = 1, d = 8, dist = 2, speed = 1.7 },
+				{ kind = "platform", x = 58, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "coin", x = 64, y = 13 },
+			},
+		},
+		{
+			name = "Crumble",
+			width = 78,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "crumble", x = 20, y = 8, w = 8, h = 1, d = 10 },
+				{ kind = "coin", x = 24, y = 12 },
+				{ kind = "crumble", x = 34, y = 12, w = 8, h = 1, d = 10 },
+				{ kind = "coin", x = 38, y = 16 },
+				{ kind = "crumble", x = 48, y = 16, w = 8, h = 1, d = 10 },
+				{ kind = "platform", x = 62, y = 12, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 67, y = 16 },
+			},
+		},
+		{
+			name = "Springs",
+			width = 96,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "spring", x = 20, y = 8, w = 8, h = 1, d = 10 },
+				{ kind = "platform", x = 32, y = 18, w = 12, h = 1, d = 12 },
+				{ kind = "coin", x = 38, y = 22 },
+				{ kind = "platform", x = 50, y = 8, w = 12, h = 1, d = 12 },
+				{ kind = "spring", x = 66, y = 8, w = 8, h = 1, d = 10 },
+				{ kind = "platform", x = 78, y = 18, w = 12, h = 1, d = 12 },
+				{ kind = "coin", x = 84, y = 22 },
+			},
+		},
+		{
+			name = "Kill Brick",
+			width = 86,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "platform", x = 20, y = 8, w = 10, h = 1, d = 12 },
+				{ kind = "kill", x = 31, y = 8, w = 4, h = 1, d = 12 },
+				{ kind = "platform", x = 36, y = 8, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 41, y = 12 },
+				{ kind = "platform", x = 52, y = 12, w = 10, h = 1, d = 12 },
+				{ kind = "kill", x = 63, y = 12, w = 4, h = 1, d = 12 },
+				{ kind = "platform", x = 68, y = 12, w = 12, h = 1, d = 12 },
+				{ kind = "coin", x = 74, y = 16 },
+			},
+		},
+		{
+			name = "The Peak",
+			width = 84,
+			parts = {
+				{ kind = "checkpoint", x = 0, y = 8, w = 12, d = 12 },
+				{ kind = "platform", x = 0, y = 8, w = 14, h = 2, d = 14 },
+				{ kind = "coin", x = 6, y = 13 },
+				{ kind = "platform", x = 20, y = 13, w = 8, h = 1, d = 12 },
+				{ kind = "coin", x = 24, y = 17 },
+				{ kind = "platform", x = 34, y = 18, w = 8, h = 1, d = 12 },
+				{ kind = "platform", x = 48, y = 23, w = 10, h = 1, d = 12 },
+				{ kind = "coin", x = 53, y = 27 },
+				{ kind = "finish", x = 64, y = 23, w = 14, h = 2, d = 16 },
+			},
+		},
+	},
+}
+
+return Config
+
+-- ===== NeonPeakServer.lua =====
+-- Place as: Script in ServerScriptService
+-- Name the instance: NeonPeakServer
+
+-- NeonPeakServer
+-- Kind: Script  (server, not a LocalScript)
+-- Location: ServerScriptService
+-- Builds the whole obby from NeonPeakConfig, then runs coins, checkpoints,
+-- kill bricks, movers, crumbling pads, springs, the shop, and saving.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+
+if ReplicatedStorage:FindFirstChild("NeonPeakLoaded") then
+	return
+end
+local loaded = Instance.new("BoolValue")
+loaded.Name = "NeonPeakLoaded"
+loaded.Parent = ReplicatedStorage
+
+local Config = require(ReplicatedStorage:WaitForChild("NeonPeakConfig"))
+
+local remotes = ReplicatedStorage:FindFirstChild("NeonPeakRemotes")
+if not remotes then
+	remotes = Instance.new("Folder")
+	remotes.Name = "NeonPeakRemotes"
+	remotes.Parent = ReplicatedStorage
+end
+
+local function ensureRemote(name)
+	local remote = remotes:FindFirstChild(name)
+	if not remote then
+		remote = Instance.new("RemoteEvent")
+		remote.Name = name
+		remote.Parent = remotes
+	end
+	return remote
+end
+
+local stateEvent = ensureRemote("State")
+local buyEvent = ensureRemote("ShopBuy")
+local resetEvent = ensureRemote("ResetRun")
+
+local store = nil
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(Config.DataStoreName)
+	end)
+	if ok then
+		store = result
+	end
+end
+
+local function paintWorld()
+	Lighting.ClockTime = 20.1
+	Lighting.Brightness = 2
+	Lighting.Ambient = Color3.fromRGB(48, 58, 78)
+	Lighting.OutdoorAmbient = Color3.fromRGB(32, 42, 62)
+	Lighting.ColorShift_Top = Config.Colors.Neon
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if not atmosphere then
+		atmosphere = Instance.new("Atmosphere")
+		atmosphere.Parent = Lighting
+	end
+	atmosphere.Density = 0.35
+	atmosphere.Offset = 0.2
+	atmosphere.Color = Color3.fromRGB(18, 28, 48)
+	atmosphere.Decay = Config.Colors.Neon
+	atmosphere.Glare = 0.15
+	atmosphere.Haze = 1.4
+end
+
+paintWorld()
+
+local baseplate = workspace:FindFirstChild("Baseplate")
+if baseplate then
+	baseplate:Destroy()
+end
+for _, child in workspace:GetChildren() do
+	if child:IsA("SpawnLocation") then
+		child:Destroy()
+	end
+end
+
+pcall(function()
+	workspace.FallenPartsDestroyHeight = -20
+end)
+
+local map = workspace:FindFirstChild("NeonPeak")
+if map then
+	map:Destroy()
+end
+map = Instance.new("Folder")
+map.Name = "NeonPeak"
+map.Parent = workspace
+
+local sessions = {}
+local movers = {}
+local spinners = {}
+local startCFrame = CFrame.new(0, 14, 0)
+local lobbySpawn = nil
+
+local function notify(data, text)
+	data.noticeId += 1
+	data.notice = text
+end
+
+local function levelOf(data, key)
+	if key == "Speed" then
+		return data.speed
+	elseif key == "Jump" then
+		return data.jump
+	elseif key == "DoubleJump" then
+		return data.doubleJump
+	end
+	return 0
+end
+
+local function setLevel(data, key, value)
+	if key == "Speed" then
+		data.speed = value
+	elseif key == "Jump" then
+		data.jump = value
+	elseif key == "DoubleJump" then
+		data.doubleJump = value
+	end
+end
+
+local function payload(data)
+	return {
+		coins = data.coins,
+		speed = data.speed,
+		jump = data.jump,
+		doubleJump = data.doubleJump,
+		deaths = data.deaths,
+		stageName = data.stageName,
+		best = data.best,
+		lastTime = data.lastTime,
+		won = data.won,
+		notice = data.notice,
+		noticeId = data.noticeId,
+	}
+end
+
+local function push(player)
+	local data = sessions[player]
+	if not data then
+		return
+	end
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		local coins = stats:FindFirstChild("Coins")
+		local stage = stats:FindFirstChild("Stage")
+		if coins then
+			coins.Value = data.coins
+		end
+		if stage then
+			stage.Value = data.stageName
+		end
+	end
+	stateEvent:FireClient(player, payload(data))
+end
+
+local function save(player)
+	local data = sessions[player]
+	if not data or not store then
+		return
+	end
+	pcall(function()
+		store:SetAsync("u" .. player.UserId, {
+			coins = data.coins,
+			speed = data.speed,
+			jump = data.jump,
+			doubleJump = data.doubleJump,
+			best = data.best,
+		})
+	end)
+end
+
+local function defaultData()
+	return {
+		coins = 0,
+		speed = 0,
+		jump = 0,
+		doubleJump = 0,
+		best = nil,
+		lastTime = nil,
+		deaths = 0,
+		stageName = "Lobby",
+		spawnCFrame = startCFrame,
+		runStart = os.clock(),
+		picked = {},
+		won = false,
+		notice = "",
+		noticeId = 0,
+		lastBuy = 0,
+	}
+end
+
+local function loadData(player)
+	local data = defaultData()
+	if store then
+		local ok, saved = pcall(function()
+			return store:GetAsync("u" .. player.UserId)
+		end)
+		if ok and typeof(saved) == "table" then
+			data.coins = math.max(0, math.floor(tonumber(saved.coins) or 0))
+			data.speed = math.clamp(math.floor(tonumber(saved.speed) or 0), 0, Config.Shop.Speed.max)
+			data.jump = math.clamp(math.floor(tonumber(saved.jump) or 0), 0, Config.Shop.Jump.max)
+			data.doubleJump = math.clamp(math.floor(tonumber(saved.doubleJump) or 0), 0, 1)
+			local best = tonumber(saved.best)
+			if best and best > 0 then
+				data.best = best
+			end
+		end
+	end
+	return data
+end
+
+local function applyStats(player)
+	local data = sessions[player]
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not data or not humanoid then
+		return
+	end
+	humanoid.UseJumpPower = false
+	humanoid.WalkSpeed = Config.BaseWalkSpeed + data.speed * Config.Shop.Speed.perLevel
+	humanoid.JumpHeight = Config.BaseJumpHeight + data.jump * Config.Shop.Jump.perLevel
+	player:SetAttribute("CloudStep", data.doubleJump > 0)
+end
+
+local function characterFromHit(hit)
+	if not hit or not hit.Parent then
+		return nil
+	end
+	return hit:FindFirstAncestorOfClass("Model")
+end
+
+local function killHumanoid(humanoid)
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = 0
+	end
+end
+
+local function hookKill(part)
+	part.Touched:Connect(function(hit)
+		local model = characterFromHit(hit)
+		if not model then
+			return
+		end
+		killHumanoid(model:FindFirstChildOfClass("Humanoid"))
+	end)
+end
+
+local function makePart(name, size, cf, color, material, collide, parent)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = cf
+	part.Color = color
+	part.Material = material
+	part.Anchored = true
+	part.CanCollide = collide
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.CastShadow = false
+	part.Parent = parent
+	return part
+end
+
+local function addTrim(part, color)
+	local trim = makePart(
+		part.Name .. "Trim",
+		Vector3.new(part.Size.X, 0.2, part.Size.Z),
+		part.CFrame * CFrame.new(0, part.Size.Y / 2 - 0.1, 0),
+		color,
+		Enum.Material.Neon,
+		false,
+		part
+	)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = part
+	weld.Part1 = trim
+	weld.Parent = trim
+	return trim
+end
+
+local function burst(position)
+	for _ = 1, 14 do
+		local shard = Instance.new("Part")
+		shard.Size = Vector3.new(0.4, 0.4, 0.4)
+		shard.Color = Config.Colors.Gold
+		shard.Material = Enum.Material.Neon
+		shard.CanCollide = false
+		shard.Position = position + Vector3.new(math.random(-2, 2), 2, math.random(-2, 2))
+		shard.AssemblyLinearVelocity = Vector3.new(math.random(-16, 16), math.random(20, 40), math.random(-16, 16))
+		shard.Parent = map
+		Debris:AddItem(shard, 1.4)
+	end
+end
+
+local function onWin(player, pad)
+	local data = sessions[player]
+	if not data or data.won then
+		return
+	end
+	data.won = true
+	local elapsed = os.clock() - data.runStart
+	data.lastTime = elapsed
+	if data.best == nil or elapsed < data.best then
+		data.best = elapsed
+		notify(data, "New best")
+	else
+		notify(data, "You reached the peak")
+	end
+	data.coins += Config.WinBonus
+	save(player)
+	push(player)
+	burst(pad.Position)
+end
+
+local function buildMap()
+	local originX = 0
+	local first = true
+	for stageIndex, stage in ipairs(Config.Stages) do
+		local folder = Instance.new("Folder")
+		folder.Name = string.format("%02d %s", stageIndex, stage.name)
+		folder.Parent = map
+		for partIndex, spec in ipairs(stage.parts) do
+			local kind = spec.kind
+			local label = stage.name .. " " .. kind .. " " .. partIndex
+			if kind == "coin" then
+				local coin = makePart(
+					label,
+					Vector3.new(1.6, 1.6, 1.6),
+					CFrame.new(originX + spec.x, spec.y, spec.z or 0),
+					Config.Colors.Gold,
+					Enum.Material.Neon,
+					false,
+					folder
+				)
+				coin.Shape = Enum.PartType.Ball
+				table.insert(spinners, coin)
+				coin.Touched:Connect(function(hit)
+					local model = characterFromHit(hit)
+					local player = model and Players:GetPlayerFromCharacter(model)
+					local data = player and sessions[player]
+					if not data or data.picked[coin] then
+						return
+					end
+					data.picked[coin] = true
+					data.coins += Config.CoinValue
+					notify(data, "+1 coin")
+					push(player)
+				end)
+			elseif kind == "sign" then
+				local position = Vector3.new(originX + spec.x, spec.y + 4, -11)
+				local sign = makePart(
+					label,
+					Vector3.new(12, 6, 0.4),
+					CFrame.lookAt(position, position + Vector3.new(0, 0, 1)),
+					Config.Colors.Sign,
+					Enum.Material.SmoothPlastic,
+					false,
+					folder
+				)
+				local light = Instance.new("PointLight")
+				light.Color = Config.Colors.Neon
+				light.Range = 28
+				light.Brightness = 2
+				light.Parent = sign
+				local gui = Instance.new("SurfaceGui")
+				gui.Face = Enum.NormalId.Front
+				gui.LightInfluence = 0
+				gui.PixelsPerStud = 40
+				gui.Parent = sign
+				local text = Instance.new("TextLabel")
+				text.BackgroundTransparency = 1
+				text.Size = UDim2.fromScale(1, 1)
+				text.Font = Enum.Font.GothamBold
+				text.TextColor3 = Color3.fromRGB(231, 244, 255)
+				text.TextScaled = true
+				text.Text = spec.text or Config.Title
+				text.Parent = gui
+			elseif kind == "checkpoint" then
+				local w = spec.w or 8
+				local d = spec.d or 10
+				local cx = originX + spec.x + w / 2
+				local marker = makePart(
+					label,
+					Vector3.new(w, 0.25, d),
+					CFrame.new(cx, spec.y + 0.15, spec.z or 0),
+					Config.Colors.Checkpoint,
+					Enum.Material.Neon,
+					false,
+					folder
+				)
+				local touch = makePart(
+					label .. " Touch",
+					Vector3.new(w, 6, d),
+					CFrame.new(cx, spec.y + 3, spec.z or 0),
+					Config.Colors.Checkpoint,
+					Enum.Material.SmoothPlastic,
+					false,
+					folder
+				)
+				touch.Transparency = 1
+				touch.CanTouch = true
+				local cf = CFrame.new(cx, spec.y + 3.5, spec.z or 0)
+				if first then
+					first = false
+					startCFrame = cf
+					local spawn = Instance.new("SpawnLocation")
+					spawn.Name = "NeonPeakSpawn"
+					spawn.Size = Vector3.new(6, 1, 6)
+					spawn.CFrame = CFrame.new(cx, spec.y + 1, spec.z or 0)
+					spawn.Anchored = true
+					spawn.Neutral = true
+					spawn.Duration = 0
+					spawn.CanCollide = false
+					spawn.Transparency = 1
+					spawn.Parent = map
+					lobbySpawn = spawn
+				end
+				local stageName = stage.name
+				touch.Touched:Connect(function(hit)
+					local model = characterFromHit(hit)
+					local player = model and Players:GetPlayerFromCharacter(model)
+					local data = player and sessions[player]
+					if not data then
+						return
+					end
+					data.spawnCFrame = cf
+					if player.RespawnLocation ~= lobbySpawn and lobbySpawn then
+						-- RespawnLocation stays the lobby pad; CharacterAdded teleports.
+					end
+					if data.stageName ~= stageName then
+						data.stageName = stageName
+						notify(data, stageName)
+						push(player)
+					end
+				end)
+				marker.Name = stageName .. " Pad"
+			else
+				local w = spec.w or 8
+				local h = spec.h or 1
+				local d = spec.d or 12
+				local z = spec.z or 0
+				local cx = originX + spec.x + w / 2
+				local cy = spec.y - h / 2
+				local cf = CFrame.new(cx, cy, z)
+				if kind == "kill" then
+					local part = makePart(label, Vector3.new(w, h, d), cf, Config.Colors.Kill, Enum.Material.Neon, true, folder)
+					hookKill(part)
+				elseif kind == "spring" then
+					local part = makePart(label, Vector3.new(w, h, d), cf, Config.Colors.Spring, Enum.Material.Neon, true, folder)
+					local debounce = {}
+					part.Touched:Connect(function(hit)
+						local model = characterFromHit(hit)
+						local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+						local root = model and model:FindFirstChild("HumanoidRootPart")
+						if not humanoid or not root or debounce[model] then
+							return
+						end
+						debounce[model] = true
+						local velocity = root.AssemblyLinearVelocity
+						root.AssemblyLinearVelocity = Vector3.new(velocity.X, 72, velocity.Z)
+						task.delay(0.35, function()
+							debounce[model] = nil
+						end)
+					end)
+					local particles = Instance.new("ParticleEmitter")
+					particles.Rate = 6
+					particles.Lifetime = NumberRange.new(0.35, 0.6)
+					particles.Speed = NumberRange.new(1, 3)
+					particles.Color = ColorSequence.new(Config.Colors.Gold)
+					particles.LightEmission = 0.7
+					particles.Size = NumberSequence.new(0.35, 0)
+					particles.Parent = part
+				elseif kind == "finish" then
+					local pad = makePart(label, Vector3.new(w, h, d), cf, Config.Colors.Shell, Enum.Material.SmoothPlastic, true, folder)
+					addTrim(pad, Config.Colors.Gold)
+					local pillar = makePart(
+						"FinishPillar",
+						Vector3.new(1.2, 9, 1.2),
+						CFrame.new(cx, spec.y + 4.5, z),
+						Config.Colors.Gold,
+						Enum.Material.Neon,
+						false,
+						folder
+					)
+					local function touched(hit)
+						local model = characterFromHit(hit)
+						local player = model and Players:GetPlayerFromCharacter(model)
+						if player then
+							onWin(player, pad)
+						end
+					end
+					pad.Touched:Connect(touched)
+					pillar.Touched:Connect(touched)
+				else
+					local color = kind == "crumble" and Color3.fromRGB(28, 48, 56) or Config.Colors.Shell
+					local part = makePart(label, Vector3.new(w, h, d), cf, color, Enum.Material.SmoothPlastic, true, folder)
+					local trimColor = kind == "mover" and Config.Colors.Gold or Config.Colors.Neon
+					local trim = addTrim(part, trimColor)
+					if kind == "mover" then
+						table.insert(movers, {
+							part = part,
+							base = cf.Position,
+							dist = spec.dist or 3,
+							speed = spec.speed or 1.2,
+							phase = (partIndex * 0.7),
+						})
+					elseif kind == "crumble" then
+						local busy = false
+						part.Touched:Connect(function(hit)
+							local model = characterFromHit(hit)
+							if busy or not (model and model:FindFirstChildOfClass("Humanoid")) then
+								return
+							end
+							busy = true
+							task.delay(0.75, function()
+								part.CanCollide = false
+								part.Transparency = 1
+								trim.Transparency = 1
+								task.delay(2, function()
+									part.CanCollide = true
+									part.Transparency = 0
+									trim.Transparency = 0
+									busy = false
+								end)
+							end)
+						end)
+					end
+				end
+			end
+		end
+		originX += stage.width or 80
+	end
+
+	local lava = makePart(
+		"Lava",
+		Vector3.new(originX + 40, 2, 60),
+		CFrame.new(originX / 2, -2, 0),
+		Config.Colors.Kill,
+		Enum.Material.Neon,
+		false,
+		map
+	)
+	hookKill(lava)
+	print("[Neon Peak] Map built. Press Shop in the corner to spend coins.")
+end
+
+buildMap()
+
+local function bindCharacter(player, character)
+	local data = sessions[player]
+	local humanoid = character:WaitForChild("Humanoid", 8)
+	local root = character:WaitForChild("HumanoidRootPart", 8)
+	if not data or not humanoid or not root then
+		return
+	end
+	data.picked = {}
+	applyStats(player)
+	task.defer(function()
+		if root.Parent and data.spawnCFrame then
+			root.CFrame = data.spawnCFrame
+			root.AssemblyLinearVelocity = Vector3.zero
+		end
+	end)
+	humanoid.Died:Connect(function()
+		local live = sessions[player]
+		if not live then
+			return
+		end
+		live.deaths += 1
+		push(player)
+	end)
+end
+
+local function addPlayer(player)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Parent = stats
+	local stage = Instance.new("StringValue")
+	stage.Name = "Stage"
+	stage.Value = "Lobby"
+	stage.Parent = stats
+	stats.Parent = player
+
+	task.spawn(function()
+		local data = loadData(player)
+		data.spawnCFrame = startCFrame
+		data.runStart = os.clock()
+		sessions[player] = data
+		player.CharacterAdded:Connect(function(character)
+			bindCharacter(player, character)
+		end)
+		if player.Character then
+			bindCharacter(player, player.Character)
+		end
+		push(player)
+	end)
+end
+
+buyEvent.OnServerEvent:Connect(function(player, key)
+	if typeof(key) ~= "string" then
+		return
+	end
+	local data = sessions[player]
+	local item = Config.Shop[key]
+	if not data or not item then
+		return
+	end
+	if os.clock() - data.lastBuy < 0.2 then
+		return
+	end
+	data.lastBuy = os.clock()
+	local level = levelOf(data, key)
+	if level >= item.max then
+		notify(data, "Already maxed")
+		push(player)
+		return
+	end
+	local cost = item.costs[level + 1]
+	if not cost or data.coins < cost then
+		notify(data, "Not enough coins")
+		push(player)
+		return
+	end
+	data.coins -= cost
+	setLevel(data, key, level + 1)
+	notify(data, "Bought " .. item.label)
+	applyStats(player)
+	save(player)
+	push(player)
+end)
+
+resetEvent.OnServerEvent:Connect(function(player)
+	local data = sessions[player]
+	if not data then
+		return
+	end
+	data.won = false
+	data.deaths = 0
+	data.picked = {}
+	data.lastTime = nil
+	data.runStart = os.clock()
+	data.spawnCFrame = startCFrame
+	data.stageName = "Lobby"
+	notify(data, "Run reset")
+	push(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.CFrame = startCFrame
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
+end)
+
+Players.PlayerAdded:Connect(addPlayer)
+for _, player in Players:GetPlayers() do
+	addPlayer(player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	sessions[player] = nil
+end)
+
+game:BindToClose(function()
+	for _, player in Players:GetPlayers() do
+		save(player)
+	end
+end)
+
+RunService.Heartbeat:Connect(function(dt)
+	local now = os.clock()
+	for _, mover in movers do
+		local offset = math.sin(now * mover.speed + mover.phase) * mover.dist
+		local nextPosition = mover.base + Vector3.new(offset, 0, 0)
+		local delta = nextPosition - mover.part.Position
+		mover.part.CFrame = CFrame.new(nextPosition)
+		if delta.Magnitude > 0.001 then
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				local root = character and character:FindFirstChild("HumanoidRootPart")
+				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+				if root and humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+					local params = RaycastParams.new()
+					params.FilterType = Enum.RaycastFilterType.Exclude
+					params.FilterDescendantsInstances = { character }
+					local hit = workspace:Raycast(root.Position, Vector3.new(0, -5, 0), params)
+					if hit and (hit.Instance == mover.part or hit.Instance:IsDescendantOf(mover.part)) then
+						root.CFrame += delta
+					end
+				end
+			end
+		end
+	end
+	for _, coin in spinners do
+		if coin.Parent then
+			coin.CFrame *= CFrame.Angles(0, dt * 2.2, 0)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if root and humanoid and root.Position.Y < 1 then
+			killHumanoid(humanoid)
+		end
+	end
+end)
+
+-- ===== NeonPeakClient.lua =====
+-- Place as: LocalScript in StarterPlayerScripts
+-- Name the instance: NeonPeakClient
+
+-- NeonPeakClient
+-- Kind: LocalScript
+-- Location: StarterPlayer > StarterPlayerScripts
+-- Name the instance exactly: NeonPeakClient
+-- Draws the shop, the run HUD, and Cloud Step (the extra midair jump).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("NeonPeakConfig"))
+local remotes = ReplicatedStorage:WaitForChild("NeonPeakRemotes")
+local stateEvent = remotes:WaitForChild("State")
+local buyEvent = remotes:WaitForChild("ShopBuy")
+local resetEvent = remotes:WaitForChild("ResetRun")
+
+local INK = Color3.fromRGB(7, 11, 20)
+local SURFACE = Color3.fromRGB(18, 26, 40)
+local TEXT = Color3.fromRGB(231, 244, 255)
+local MUTED = Color3.fromRGB(142, 164, 188)
+local CYAN = Color3.fromRGB(42, 212, 200)
+local CYAN_INK = Color3.fromRGB(4, 34, 31)
+local GOLD = Color3.fromRGB(240, 193, 74)
+local GOLD_INK = Color3.fromRGB(42, 33, 8)
+
+local function formatTime(seconds)
+	if typeof(seconds) ~= "number" then
+		return "--"
+	end
+	local minutes = math.floor(seconds / 60)
+	local rest = seconds - minutes * 60
+	return string.format("%d:%04.1f", minutes, rest)
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NeonPeakGui"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function label(parent, size, position, text, font, color, align)
+	local item = Instance.new("TextLabel")
+	item.BackgroundTransparency = 1
+	item.Size = size
+	item.Position = position
+	item.Font = font
+	item.TextSize = 18
+	item.TextXAlignment = align or Enum.TextXAlignment.Left
+	item.TextColor3 = color
+	item.Text = text
+	item.AutoLocalize = false
+	item.Parent = parent
+	return item
+end
+
+local top = Instance.new("Frame")
+top.Name = "TopBar"
+top.BackgroundColor3 = SURFACE
+top.BackgroundTransparency = 0.15
+top.BorderSizePixel = 0
+top.Position = UDim2.fromOffset(12, 12)
+top.Size = UDim2.fromOffset(280, 64)
+top.Parent = gui
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 12)
+topCorner.Parent = top
+
+label(top, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(12, 8), "Lobby", Enum.Font.GothamBold, TEXT).Name = "Stage"
+label(top, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(12, 32), "0 coins", Enum.Font.GothamMedium, GOLD).Name = "Coins"
+
+local side = Instance.new("Frame")
+side.BackgroundColor3 = SURFACE
+side.BackgroundTransparency = 0.15
+side.BorderSizePixel = 0
+side.AnchorPoint = Vector2.new(1, 0)
+side.Position = UDim2.new(1, -12, 0, 12)
+side.Size = UDim2.fromOffset(150, 64)
+side.Parent = gui
+local sideCorner = Instance.new("UICorner")
+sideCorner.CornerRadius = UDim.new(0, 12)
+sideCorner.Parent = side
+label(side, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 8), "0:00.0", Enum.Font.GothamBold, TEXT, Enum.TextXAlignment.Right).Name = "Timer"
+label(side, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 32), "0 falls", Enum.Font.Gotham, MUTED, Enum.TextXAlignment.Right).Name = "Falls"
+
+local toast = label(gui, UDim2.fromOffset(320, 28), UDim2.new(0.5, -160, 0, 88), "", Enum.Font.GothamBold, CYAN, Enum.TextXAlignment.Center)
+toast.Visible = false
+
+local shopButton = Instance.new("TextButton")
+shopButton.Name = "ShopButton"
+shopButton.AutoButtonColor = true
+shopButton.AnchorPoint = Vector2.new(0, 1)
+shopButton.Position = UDim2.new(0, 12, 1, -16)
+shopButton.Size = UDim2.fromOffset(132, 44)
+shopButton.BackgroundColor3 = CYAN
+shopButton.TextColor3 = CYAN_INK
+shopButton.Font = Enum.Font.GothamBold
+shopButton.TextSize = 18
+shopButton.Text = "Shop"
+shopButton.AutoLocalize = false
+shopButton.Parent = gui
+local shopCorner = Instance.new("UICorner")
+shopCorner.CornerRadius = UDim.new(0, 12)
+shopCorner.Parent = shopButton
+
+local panel = Instance.new("Frame")
+panel.Name = "Shop"
+panel.Visible = false
+panel.AnchorPoint = Vector2.new(0, 1)
+panel.Position = UDim2.new(0, 12, 1, -72)
+panel.Size = UDim2.fromOffset(300, 292)
+panel.BackgroundColor3 = SURFACE
+panel.BorderSizePixel = 0
+panel.Parent = gui
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 14)
+panelCorner.Parent = panel
+local panelPad = Instance.new("UIPadding")
+panelPad.PaddingTop = UDim.new(0, 12)
+panelPad.PaddingLeft = UDim.new(0, 12)
+panelPad.PaddingRight = UDim.new(0, 12)
+panelPad.Parent = panel
+label(panel, UDim2.new(1, -24, 0, 24), UDim2.fromOffset(0, 0), "Upgrades", Enum.Font.GothamBold, TEXT)
+
+local rows = {}
+for index, key in ipairs(Config.ShopOrder) do
+	local item = Config.Shop[key]
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Position = UDim2.fromOffset(0, 28 + (index - 1) * 62)
+	row.Size = UDim2.new(1, -24, 0, 56)
+	row.Parent = panel
+	local name = label(row, UDim2.new(1, -96, 0, 22), UDim2.fromOffset(0, 4), item.label, Enum.Font.GothamBold, TEXT)
+	local detail = label(row, UDim2.new(1, -96, 0, 18), UDim2.fromOffset(0, 28), item.blurb, Enum.Font.Gotham, MUTED)
+	detail.TextSize = 14
+	local button = Instance.new("TextButton")
+	button.AnchorPoint = Vector2.new(1, 0.5)
+	button.Position = UDim2.new(1, 0, 0.5, 0)
+	button.Size = UDim2.fromOffset(84, 40)
+	button.BackgroundColor3 = GOLD
+	button.TextColor3 = GOLD_INK
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 16
+	button.Text = "--"
+	button.AutoLocalize = false
+	button.Parent = row
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = button
+	button.MouseButton1Click:Connect(function()
+		buyEvent:FireServer(key)
+	end)
+	rows[key] = { name = name, detail = detail, button = button }
+end
+
+local restart = Instance.new("TextButton")
+restart.AnchorPoint = Vector2.new(0, 1)
+restart.Position = UDim2.new(0, 12, 1, -8)
+restart.Size = UDim2.new(1, -24, 0, 36)
+restart.BackgroundTransparency = 1
+restart.Font = Enum.Font.Gotham
+restart.TextSize = 15
+restart.TextColor3 = MUTED
+restart.Text = "Reset run"
+restart.AutoLocalize = false
+restart.Parent = panel
+restart.MouseButton1Click:Connect(function()
+	resetEvent:FireServer()
+end)
+
+shopButton.MouseButton1Click:Connect(function()
+	panel.Visible = not panel.Visible
+end)
+
+local win = Instance.new("Frame")
+win.Name = "Win"
+win.Visible = false
+win.AnchorPoint = Vector2.new(0.5, 0.5)
+win.Position = UDim2.fromScale(0.5, 0.5)
+win.Size = UDim2.fromOffset(320, 210)
+win.BackgroundColor3 = SURFACE
+win.BorderSizePixel = 0
+win.Parent = gui
+local winCorner = Instance.new("UICorner")
+winCorner.CornerRadius = UDim.new(0, 16)
+winCorner.Parent = win
+label(win, UDim2.new(1, -32, 0, 28), UDim2.fromOffset(16, 16), "Peak cleared", Enum.Font.GothamBold, TEXT, Enum.TextXAlignment.Center).TextSize = 24
+local winTime = label(win, UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 56), "", Enum.Font.Gotham, MUTED, Enum.TextXAlignment.Center)
+local winBest = label(win, UDim2.new(1, -32, 0, 22), UDim2.fromOffset(16, 80), "", Enum.Font.Gotham, GOLD, Enum.TextXAlignment.Center)
+
+local function goldButton(text, x)
+	local button = Instance.new("TextButton")
+	button.Position = UDim2.fromOffset(x, 130)
+	button.Size = UDim2.fromOffset(136, 44)
+	button.BackgroundColor3 = CYAN
+	button.TextColor3 = CYAN_INK
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 16
+	button.Text = text
+	button.AutoLocalize = false
+	button.Parent = win
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = button
+	return button
+end
+
+local again = goldButton("Run it back", 16)
+local close = goldButton("Close", 168)
+close.BackgroundColor3 = INK
+close.TextColor3 = TEXT
+
+local dismissed = false
+local seenNotice = 0
+local runClock = os.clock()
+local timing = true
+
+again.MouseButton1Click:Connect(function()
+	resetEvent:FireServer()
+	win.Visible = false
+	dismissed = false
+	runClock = os.clock()
+	timing = true
+end)
+close.MouseButton1Click:Connect(function()
+	dismissed = true
+	win.Visible = false
+end)
+
+local stageLabel = top:FindFirstChild("Stage")
+local coinLabel = top:FindFirstChild("Coins")
+local fallLabel = side:FindFirstChild("Falls")
+local timerLabel = side:FindFirstChild("Timer")
+
+local function paint(state)
+	if typeof(state) ~= "table" then
+		return
+	end
+	stageLabel.Text = tostring(state.stageName or "Neon Peak")
+	coinLabel.Text = tostring(state.coins or 0) .. " coins"
+	fallLabel.Text = tostring(state.deaths or 0) .. " falls"
+	if state.won and timing then
+		timing = false
+	end
+	if not state.won and not timing then
+		timing = true
+		runClock = os.clock()
+	end
+	for _, key in ipairs(Config.ShopOrder) do
+		local item = Config.Shop[key]
+		local row = rows[key]
+		local level = 0
+		if key == "Speed" then
+			level = tonumber(state.speed) or 0
+		elseif key == "Jump" then
+			level = tonumber(state.jump) or 0
+		else
+			level = tonumber(state.doubleJump) or 0
+		end
+		if key == "DoubleJump" then
+			row.detail.Text = level > 0 and "Owned" or item.blurb
+		else
+			row.detail.Text = item.blurb .. "  " .. level .. "/" .. item.max
+		end
+		if level >= item.max then
+			row.button.Text = "MAX"
+			row.button.BackgroundColor3 = MUTED
+			row.button.TextColor3 = INK
+			row.button.Active = false
+		else
+			row.button.Text = tostring(item.costs[level + 1])
+			row.button.BackgroundColor3 = GOLD
+			row.button.TextColor3 = GOLD_INK
+			row.button.Active = true
+		end
+	end
+	local noticeId = tonumber(state.noticeId) or 0
+	if noticeId ~= seenNotice and typeof(state.notice) == "string" and state.notice ~= "" then
+		seenNotice = noticeId
+		toast.Text = state.notice
+		toast.Visible = true
+		local token = noticeId
+		task.delay(1.6, function()
+			if seenNotice == token then
+				toast.Visible = false
+			end
+		end)
+	end
+	if state.won and not dismissed then
+		win.Visible = true
+		winTime.Text = "Time " .. formatTime(state.lastTime)
+		winBest.Text = "Best " .. formatTime(state.best)
+	end
+	if not state.won then
+		dismissed = false
+		win.Visible = false
+	end
+end
+
+stateEvent.OnClientEvent:Connect(paint)
+
+task.spawn(function()
+	while gui.Parent do
+		if timing then
+			timerLabel.Text = formatTime(os.clock() - runClock)
+		end
+		task.wait(0.1)
+	end
+end)
+
+local jumpConn = nil
+local function bindCharacter(character)
+	if jumpConn then
+		jumpConn:Disconnect()
+		jumpConn = nil
+	end
+	local humanoid = character:WaitForChild("Humanoid")
+	local root = character:WaitForChild("HumanoidRootPart")
+	local extra = true
+	local leftGroundAt = 0
+	humanoid.StateChanged:Connect(function(_, nextState)
+		if nextState == Enum.HumanoidStateType.Landed or nextState == Enum.HumanoidStateType.Running then
+			extra = true
+			leftGroundAt = 0
+		elseif nextState == Enum.HumanoidStateType.Freefall or nextState == Enum.HumanoidStateType.Jumping then
+			if leftGroundAt == 0 then
+				leftGroundAt = os.clock()
+			end
+		end
+	end)
+	jumpConn = UserInputService.JumpRequest:Connect(function()
+		if not character.Parent then
+			return
+		end
+		if player:GetAttribute("CloudStep") ~= true then
+			return
+		end
+		if not extra then
+			return
+		end
+		if humanoid:GetState() ~= Enum.HumanoidStateType.Freefall then
+			return
+		end
+		if leftGroundAt == 0 or os.clock() - leftGroundAt < 0.14 then
+			return
+		end
+		extra = false
+		local velocity = root.AssemblyLinearVelocity
+		local speed = math.sqrt(2 * workspace.Gravity * humanoid.JumpHeight)
+		root.AssemblyLinearVelocity = Vector3.new(velocity.X, speed, velocity.Z)
+	end)
+end
+
+player.CharacterAdded:Connect(bindCharacter)
+if player.Character then
+	bindCharacter(player.Character)
+end
